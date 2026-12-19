@@ -1,0 +1,1734 @@
+!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nimbus Campus Portal — Waiting...</title>
+<meta name="description" content="BUG_03 Ragebait UI entry: a deliberately frustrating yet readable and solvable 4-section fictional campus portal (Home, Timetable, Notices, Hall Ticket) featuring inverted scrolling, misleading leaving-tabs, awkward Back/Home controls, shiny decoy buttons, tiny 1-2 item lists with swapped arrows, a broken-printer robot check, a working Hall Ticket download confirmation, and Reset Portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* ============================================================================
+   NIMBUS INSTITUTE OF CAMPUS STUDIES — OFFICIAL RAGEBAIT EDITION (BUG_03)
+   Readable, high-contrast, fully solvable, deeply annoying.
+   ============================================================================ */
+:root{
+  --bg:#edf1f8; --surface:#ffffff; --surface2:#f5f7fc;
+  --ink:#141f38; --muted:#465371; --line:#bdc6dd; --tab:#e2e8f6;
+  --head:#0d1f4d; --head2:#173270; --on-head:#ffffff;
+  --maroon:#8c1830; --maroon2:#b32140; --on-maroon:#ffffff;
+  --blue:#1e4fd1; --blue-hover:#153ca3; --on-blue:#ffffff; --link:#1642b0;
+  --pink:#c92060; --on-pink:#ffffff;
+  --gold1:#ffec94; --gold2:#ffbb0a; --gold3:#f57b00; --gold-ink:#361e00; --gold-edge:#994400;
+  --ok:#0c7553; --ok-bg:#e7f6f0; --warn:#9a5200; --warn-bg:#fff5e0;
+  --danger:#b01c2e; --toast:#111a33; --on-toast:#ffffff; --shade:rgba(8,14,34,.66);
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1126; --surface:#151f42; --surface2:#1b2752;
+    --ink:#eef2ff; --muted:#b8c2e0; --line:#364575; --tab:#212e5e;
+    --head:#070c1f; --head2:#12204a; --maroon:#a8243d; --maroon2:#c93250;
+    --blue:#7ba0ff; --blue-hover:#98b6ff; --on-blue:#0b1126; --link:#9ec0ff;
+    --pink:#ff6a9c; --on-pink:#2a0413;
+    --ok:#4fd4a4; --ok-bg:#0e332a; --warn:#ffcf70; --warn-bg:#33260b;
+    --danger:#ff7a8b; --toast:#eef2ff; --on-toast:#0b1126; --shade:rgba(0,0,0,.76);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1126; --surface:#151f42; --surface2:#1b2752;
+  --ink:#eef2ff; --muted:#b8c2e0; --line:#364575; --tab:#212e5e;
+  --head:#070c1f; --head2:#12204a; --maroon:#a8243d; --maroon2:#c93250;
+  --blue:#7ba0ff; --blue-hover:#98b6ff; --on-blue:#0b1126; --link:#9ec0ff;
+  --pink:#ff6a9c; --on-pink:#2a0413;
+  --ok:#4fd4a4; --ok-bg:#0e332a; --warn:#ffcf70; --warn-bg:#33260b;
+  --danger:#ff7a8b; --toast:#eef2ff; --on-toast:#0b1126; --shade:rgba(0,0,0,.76);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:var(--fs)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--body);font-size:1rem;line-height:1.52;
+  overflow-x:hidden;
+}
+body.has-cookie{padding-bottom:235px}
+button,input,select{font:inherit;color:inherit}
+.in{
+  max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+
+/* Inverted scroll progress bar — fills backwards to confuse you slightly */
+.scroll-rail{
+  position:fixed;top:0;left:0;right:0;height:5px;z-index:80;
+  background:rgba(13,31,77,.18);pointer-events:none;
+}
+.scroll-fill{
+  height:100%;width:100%;margin-left:auto;
+  background:linear-gradient(90deg,var(--gold2),var(--maroon),var(--blue));
+  transform-origin:right center;transform:scaleX(1);
+}
+
+/* Top utility bar */
+.topbar{background:var(--head);color:var(--on-head);font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.14)}
+.topbar .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-block:8px}
+.topbar .util-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.topbar .util-right{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mini-ctrl{
+  background:rgba(255,255,255,.12);color:var(--on-head);
+  border:1px solid rgba(255,255,255,.32);border-radius:4px;
+  padding:.18rem .52rem;font-size:.78rem;cursor:pointer;font-weight:600;
+}
+.mini-ctrl:hover{background:rgba(255,255,255,.22)}
+.status-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:#ff9f1c;margin-right:5px;vertical-align:middle;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+
+/* Masthead */
+.mast{background:var(--surface);border-bottom:4px solid var(--maroon)}
+.mast .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+.crest{
+  width:64px;height:64px;border-radius:50%;flex:none;
+  display:grid;place-items:center;background:var(--head);color:var(--gold2);
+  font-family:var(--serif);font-weight:700;font-size:1.7rem;
+  border:3px solid var(--gold2);box-shadow:0 0 0 2px var(--maroon);
+}
+.inst{font-family:var(--serif);font-weight:700;font-size:1.58rem;line-height:1.1;color:var(--head)}
+:root[data-theme="dark"] .inst{color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .inst{color:var(--ink)}}
+.sub{font-size:.84rem;color:var(--muted);margin-top:2px}
+.seals{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seal{
+  border:1.5px solid var(--line);border-radius:6px;padding:.24rem .58rem;
+  font-size:.76rem;font-weight:600;color:var(--muted);background:var(--surface2);
+}
+.seal.btn-seal{cursor:pointer}
+
+/* Breaking ticker */
+.ticker{background:var(--maroon);color:var(--on-maroon);overflow:hidden;border-bottom:2px solid var(--head)}
+.ticker .in{display:flex;align-items:center;gap:12px;padding-block:6px}
+.ticker .lbl{
+  font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.08em;
+  background:var(--gold2);color:var(--gold-ink);padding:.16rem .55rem;border-radius:3px;flex:none;
+}
+.ticker .track{overflow:hidden;flex:1;min-width:0}
+.ticker .roll{display:inline-block;white-space:nowrap;font-size:.88rem;font-weight:500;animation:roll 46s linear infinite}
+.ticker .track:hover .roll{animation-play-state:paused}
+@keyframes roll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+
+/* Navigation zone */
+.navwrap{background:var(--head);border-bottom:3px solid var(--gold2)}
+.navwrap .in{padding-block:10px 12px;display:flex;flex-direction:column;gap:10px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.toolbar-left{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chunk{
+  background:var(--tab);color:var(--ink);border:2px solid var(--line);
+  border-radius:6px;padding:.42rem .92rem;font-weight:700;cursor:pointer;font-size:.9rem;
+}
+.chunk:hover{filter:brightness(.96)}
+.session-box{
+  font-family:var(--mono);font-size:.78rem;color:var(--gold1);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);
+  border-radius:4px;padding:.28rem .6rem;
+}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{
+  position:relative;background:var(--tab);color:var(--ink);
+  border:2px solid var(--line);border-radius:6px;padding:.58rem .5rem;
+  font-weight:700;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;min-height:60px;text-align:center;
+  transition:transform .1s ease;
+}
+.tab:hover{transform:translateY(-1px)}
+.tab.leaving{
+  background:var(--gold2);border-color:#ffe484;color:var(--gold-ink);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+}
+.tag{
+  font-family:var(--mono);font-size:.7rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;margin-top:2px;
+}
+
+/* Gaslighting breadcrumb */
+.crumbs{
+  background:var(--surface2);border-bottom:1px solid var(--line);
+  font-size:.82rem;color:var(--muted);
+}
+.crumbs .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding-block:7px}
+.crumb-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.crumb-link{
+  background:none;border:0;padding:0;color:var(--link);text-decoration:underline;
+  cursor:pointer;font-size:.82rem;
+}
+.scroll-hint{
+  font-family:var(--mono);font-size:.74rem;color:var(--maroon);font-weight:600;
+}
+:root[data-theme="dark"] .scroll-hint{color:var(--gold1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .scroll-hint{color:var(--gold1)}}
+
+/* Main layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding-block:18px}
+.card{
+  background:var(--surface);border:2px solid var(--line);border-radius:8px;
+  padding:1.35rem;min-height:460px;
+}
+h1{font-family:var(--serif);font-weight:700;font-size:1.88rem;line-height:1.12;margin:0 0 .45rem;color:var(--head);text-wrap:balance}
+h2{font-family:var(--serif);font-weight:700;font-size:1.25rem;margin:1.35rem 0 .45rem;color:var(--head)}
+h3{font-family:var(--serif);font-weight:700;font-size:1.02rem;margin:0 0 .45rem;color:var(--maroon)}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2{color:var(--ink)}
+:root[data-theme="dark"] h3{color:var(--gold2)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) h1,:root:not([data-theme="light"]) h2{color:var(--ink)}
+  :root:not([data-theme="light"]) h3{color:var(--gold2)}
+}
+.lede{margin:0 0 1rem;color:var(--muted)}
+.small{font-size:.88rem;color:var(--muted);margin:.55rem 0 0}
+.real{
+  background:none;border:0;padding:.2rem 0;color:var(--link);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+  text-align:left;font-size:1rem;font-weight:500;
+}
+.real:hover{text-decoration-thickness:2px}
+.small .real{font-size:.88rem}
+.banner{
+  display:flex;gap:10px;align-items:center;background:var(--tab);
+  border-left:6px solid var(--maroon);border-radius:4px;
+  padding:.72rem .92rem;margin-bottom:1.1rem;font-weight:600;min-height:3.6rem;
+}
+.banner .bl{
+  font-family:var(--mono);font-size:.72rem;background:var(--maroon);
+  color:var(--on-maroon);padding:.14rem .5rem;border-radius:3px;flex:none;
+}
+.alert-box{
+  background:var(--warn-bg);border:1.5px solid var(--warn);border-radius:6px;
+  padding:.68rem .9rem;margin:.9rem 0;font-size:.9rem;color:var(--ink);
+}
+.alert-box strong{color:var(--warn)}
+
+/* Sidebar widgets */
+.side{display:flex;flex-direction:column;gap:12px}
+.w{background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.w p{margin:0;font-size:.9rem}
+.kv{list-style:none;margin:0;padding:0;font-size:.88rem}
+.kv li{display:flex;justify-content:space-between;gap:10px;padding:.24rem 0;border-bottom:1px dotted var(--line)}
+.kv li:last-child{border-bottom:0}
+.kv li strong{font-family:var(--mono);font-size:.84rem}
+.chips2{display:flex;flex-wrap:wrap;gap:9px}
+.mono{font-family:var(--mono);font-size:1.35rem;font-weight:600}
+
+/* Rage / Frustration Meter */
+.rage-bar{
+  height:14px;border-radius:7px;background:var(--tab);
+  border:1.5px solid var(--line);overflow:hidden;margin:.45rem 0 .35rem;
+}
+.rage-fill{
+  height:100%;width:6%;transition:width .35s ease;
+  background:linear-gradient(90deg,#0f9d58,#f4b400,#f77f00,#d62b2b);
+}
+.rage-label{font-family:var(--mono);font-size:.78rem;font-weight:600;color:var(--maroon)}
+:root[data-theme="dark"] .rage-label{color:var(--gold1)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rage-label{color:var(--gold1)}}
+.rage-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:.55rem;font-size:.78rem}
+.rstat{background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:.3rem .45rem;text-align:center}
+.rstat b{display:block;font-family:var(--mono);font-size:.95rem;color:var(--ink)}
+
+/* Shiny decoy buttons */
+.fake{
+  position:relative;overflow:hidden;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold1),var(--gold2) 45%,var(--gold3));
+  color:var(--gold-ink);border:2px solid rgba(255,255,255,.65);border-radius:999px;
+  padding:.68rem 1.25rem;font-weight:700;font-size:.95rem;letter-spacing:.035em;text-transform:uppercase;
+  box-shadow:0 4px 0 var(--gold-edge),0 9px 18px rgba(0,0,0,.22);
+  transition:transform .14s ease,box-shadow .1s ease;
+}
+.fake::after{
+  content:"";position:absolute;top:0;bottom:0;left:-60%;width:42%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);
+  transform:skewX(-20deg);animation:shine 2.4s infinite;
+}
+.fake:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-edge),0 3px 6px rgba(0,0,0,.2)}
+.fake.sm{padding:.28rem .74rem;font-size:.75rem;box-shadow:0 2px 0 var(--gold-edge),0 4px 8px rgba(0,0,0,.18)}
+.fake.pulse{animation:baitpulse 2s ease-in-out infinite}
+@keyframes baitpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes shine{0%{left:-60%}58%,100%{left:145%}}
+.fake.wobble{animation:wobble .32s ease}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:1rem 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-radius:14px;padding:1rem .8rem}
+.pill{background:var(--pink);color:var(--on-pink);border-radius:999px;padding:.1rem .6rem;font-size:.72rem;font-weight:700;letter-spacing:.06em}
+.fakes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin:.75rem 0 .25rem;min-height:54px}
+.shy-wrap{position:relative;display:inline-block}
+.shy-btn{position:relative;transition:transform .18s cubic-bezier(.2,1.2,.4,1)}
+
+/* Lists & pagination */
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{
+  padding:.78rem 0;border-bottom:1px solid var(--line);
+  display:flex;gap:.75rem;align-items:baseline;justify-content:space-between;
+}
+ul.list li .d{font-family:var(--mono);font-size:.78rem;color:var(--muted);display:block;margin-bottom:2px}
+ul.list li .meta{font-family:var(--mono);font-size:.75rem;color:var(--muted);display:block;margin-top:2px}
+.listload{
+  padding:1.4rem 0;display:flex;flex-direction:column;gap:8px;
+  color:var(--muted);border-bottom:1px solid var(--line);
+}
+.listload-row{display:flex;align-items:center;gap:12px;font-weight:500}
+.pager{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:1.1rem;padding-top:.85rem;border-top:2px dashed var(--line);
+}
+.arrow{
+  width:64px;height:48px;background:var(--tab);color:var(--ink);
+  border:2px solid var(--line);border-radius:6px;cursor:pointer;font-size:1.15rem;font-weight:700;
+}
+.arrow:hover{border-color:var(--blue)}
+.pg{font-family:var(--mono);font-size:.9rem;font-weight:600;text-align:center}
+.pg-sub{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:2px}
+
+.scroll{overflow-x:auto;margin:.75rem 0}
+table{border-collapse:collapse;min-width:520px;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.52rem .6rem;text-align:left}
+th{background:var(--tab);font-weight:700}
+ol.rules{margin:.5rem 0 0;padding-left:1.3rem;font-size:.94rem}
+ol.rules li{margin:.48rem 0}
+.rule-box{
+  background:var(--surface2);border:2px solid var(--line);
+  border-left:6px solid var(--blue);border-radius:6px;padding:.9rem 1.05rem;margin-top:1.1rem;
+}
+.rule-box h2{margin-top:0}
+
+/* Timetable filter bar */
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:.6rem 0 .2rem}
+
+/* Ticket success card */
+.success{
+  margin-top:1.3rem;border:2px solid var(--ok);background:var(--ok-bg);
+  border-radius:8px;padding:1.1rem;
+}
+.success strong.ok-head{color:var(--ok);font-size:1.08rem}
+.ticket-card{
+  position:relative;background:var(--surface);border:2px dashed var(--head);
+  border-radius:6px;padding:1rem;margin:.8rem 0;color:var(--ink);overflow:hidden;
+}
+.ticket-stamp{
+  position:absolute;top:14px;right:14px;
+  border:3px solid var(--maroon);color:var(--maroon);border-radius:6px;
+  padding:.2rem .55rem;font-family:var(--mono);font-size:.72rem;font-weight:700;
+  transform:rotate(11deg);letter-spacing:.06em;opacity:.85;pointer-events:none;
+}
+.ticket{
+  font-family:var(--mono);font-size:.82rem;line-height:1.5;
+  background:var(--surface2);border:1px solid var(--line);border-radius:5px;
+  padding:.8rem;margin:.5rem 0 0;overflow-x:auto;white-space:pre;
+}
+.success-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:.85rem}
+
+/* Footer */
+footer{background:var(--head);color:var(--on-head);margin-top:10px;border-top:4px solid var(--maroon)}
+footer .in{padding-block:24px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:18px;font-size:.88rem}
+.fcols h3{color:var(--gold2);margin-bottom:.4rem}
+.fcols p{margin:.18rem 0;opacity:.92}
+.fbot{
+  display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;
+  margin-top:20px;padding-top:15px;border-top:1px solid rgba(255,255,255,.24);
+}
+.reset{
+  background:var(--on-head);color:var(--head);border:2px solid var(--gold2);
+  border-radius:6px;padding:.62rem 1.2rem;font-weight:700;cursor:pointer;
+}
+.reset:hover{background:var(--gold1)}
+footer .real{color:var(--gold1)}
+.legal{font-size:.8rem;opacity:.88;width:100%;margin:0}
+
+/* Cookie banner */
+.cookie{
+  position:fixed;left:0;right:0;bottom:0;z-index:32;
+  background:var(--surface);border-top:4px solid var(--maroon);
+  box-shadow:0 -8px 26px rgba(0,0,0,.3);
+  padding:14px max(90px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+}
+.cookie p{margin:0 0 .6rem;font-size:.9rem}
+.cookie .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+
+/* Chatbot */
+.chatbtn{
+  position:fixed;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:36;
+  width:60px;height:60px;border-radius:50%;
+  background:var(--head);color:var(--on-head);border:3px solid var(--gold2);
+  font-weight:700;font-size:.78rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.chatbadge{
+  position:absolute;top:-5px;right:-4px;min-width:22px;height:22px;border-radius:11px;
+  background:var(--danger);color:#fff;font-family:var(--mono);font-size:.74rem;
+  font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--surface);
+}
+.chat{
+  position:fixed;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:36;
+  width:min(335px,calc(100vw - 32px));
+  background:var(--surface);border:2px solid var(--line);border-radius:10px;
+  box-shadow:0 12px 34px rgba(0,0,0,.34);overflow:hidden;
+}
+.chat .ch{
+  background:var(--head);color:var(--on-head);padding:.62rem .9rem;
+  font-weight:700;display:flex;justify-content:space-between;align-items:center;
+}
+.chat .ch small{font-weight:400;opacity:.85;font-size:.74rem}
+.chat .cb{
+  padding:.75rem .9rem;max-height:215px;overflow-y:auto;font-size:.88rem;
+  display:flex;flex-direction:column;gap:7px;
+}
+.chat .cb p{margin:0;padding:.45rem .65rem;border-radius:8px;background:var(--tab)}
+.chat .cb p.me{background:var(--blue);color:var(--on-blue);align-self:flex-end}
+.chat .cb p.typing{font-style:italic;color:var(--muted);background:none;padding:.15rem .3rem;font-size:.8rem}
+.chat .cf{
+  padding:.55rem .9rem .8rem;border-top:1px solid var(--line);
+  display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;
+}
+
+/* Overlays & dialogs */
+.overlay{
+  position:fixed;inset:0;background:var(--shade);
+  display:flex;align-items:center;justify-content:center;z-index:45;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+}
+.dialog{
+  position:relative;background:var(--surface);border:2px solid var(--line);
+  border-radius:10px;padding:1.3rem;max-width:460px;width:100%;
+  max-height:100%;overflow-y:auto;box-shadow:0 18px 48px rgba(0,0,0,.38);
+}
+.dialog h2{margin-top:0;padding-right:34px}
+.dialog p{margin:.45rem 0}
+.dialog .row{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;margin-top:1.05rem}
+.dialog input[type=email]{
+  width:100%;padding:.56rem .72rem;border:2px solid var(--line);
+  border-radius:6px;background:var(--bg);color:var(--ink);margin-top:.35rem;
+}
+.dlg-x{
+  position:absolute;top:10px;right:10px;width:30px;height:30px;
+  border-radius:50%;background:var(--tab);border:1.5px solid var(--line);
+  color:var(--ink);font-weight:700;cursor:pointer;display:grid;place-items:center;
+  transition:transform .16s cubic-bezier(.2,1.2,.4,1);
+}
+.cookie-prefs{margin:.7rem 0;display:flex;flex-direction:column;gap:7px;font-size:.88rem}
+.cookie-prefs label{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:.42rem .6rem;background:var(--surface2);border:1px solid var(--line);border-radius:5px;
+}
+
+/* Printer CAPTCHA */
+.robot{
+  display:flex;align-items:center;gap:12px;border:2px solid var(--line);
+  border-radius:6px;padding:.78rem;margin-top:.75rem;background:var(--surface2);cursor:pointer;
+}
+.robot input{width:24px;height:24px;cursor:pointer}
+.printer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.8rem}
+.p-tile{
+  border:2px solid var(--line);border-radius:6px;padding:.65rem .6rem;
+  background:var(--surface2);cursor:pointer;text-align:left;font-size:.84rem;
+}
+.p-tile strong{display:block;font-size:.86rem;margin-bottom:2px}
+.p-tile span{color:var(--muted);font-size:.76rem}
+.p-tile.picked{border-color:var(--danger);background:var(--warn-bg)}
+
+.btn{border-radius:6px;padding:.6rem 1.12rem;font-weight:700;cursor:pointer;border:2px solid var(--blue)}
+.btn.main{background:var(--blue);color:var(--on-blue)}
+.btn.main:hover{background:var(--blue-hover)}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.rate{display:flex;gap:8px;margin:.6rem 0;flex-wrap:wrap}
+.rate .fake{padding:.4rem .88rem}
+
+/* Fullscreen loader */
+.loader{
+  position:fixed;inset:0;background:var(--shade);
+  display:flex;align-items:center;justify-content:center;z-index:65;padding:16px;
+}
+.lcard{
+  background:var(--surface);border:2px solid var(--line);border-radius:10px;
+  padding:1.45rem;max-width:430px;width:100%;text-align:center;
+  box-shadow:0 18px 48px rgba(0,0,0,.4);
+}
+.spin{
+  width:40px;height:40px;border:5px solid var(--line);border-top-color:var(--maroon);
+  border-radius:50%;margin:0 auto .8rem;animation:spin .85s linear infinite;
+}
+.listload .spin{margin:0;width:22px;height:22px;border-width:3.5px;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.barwrap{
+  height:16px;border-radius:8px;background:var(--tab);
+  border:1.5px solid var(--line);overflow:hidden;margin:.75rem 0;
+}
+.barwrap.sm{height:10px;margin:0}
+.bar{
+  height:100%;width:0;
+  background:repeating-linear-gradient(45deg,var(--blue),var(--blue) 10px,var(--maroon) 10px,var(--maroon) 20px);
+  transition:width .28s ease;
+}
+.lmsg{min-height:1.55em;font-weight:700}
+.lpct{font-family:var(--mono);font-size:.82rem;color:var(--muted);margin-bottom:.6rem}
+
+/* Floating sticker popups (+1 Sticker) */
+.floater{
+  position:fixed;z-index:75;pointer-events:none;
+  font-family:var(--mono);font-weight:700;font-size:.86rem;
+  color:var(--gold-ink);background:var(--gold2);border:1.5px solid var(--gold-edge);
+  border-radius:999px;padding:.18rem .55rem;
+  box-shadow:0 4px 10px rgba(0,0,0,.22);
+  animation:floatUp .95s ease-out forwards;
+}
+@keyframes floatUp{
+  0%{opacity:1;transform:translate(-50%,0) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-52px) scale(.9)}
+}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,22px);max-width:min(92vw,440px);
+  background:var(--toast);color:var(--on-toast);padding:.72rem 1.15rem;
+  border-radius:10px;border:2px solid var(--gold2);
+  font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .15s,transform .15s;z-index:85;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.3);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+@media (max-width:840px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .seals{margin-left:0}
+}
+@media (max-width:560px){
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:1.52rem}
+  .inst{font-size:1.25rem}
+  ul.list li{flex-direction:column;gap:.25rem}
+  .printer-grid{grid-template-columns:1fr}
+  body.has-cookie{padding-bottom:295px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fake::after,.fake.pulse,.spin,.status-dot{animation:none}
+  .ticker .roll{animation:none;white-space:normal}
+  .toast,.rage-fill,.bar,.shy-btn,.dlg-x{transition:none}
+  .floater{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-rail" aria-hidden="true"><div class="scroll-fill" id="scrollFill"></div></div>
+
+<div class="topbar">
+  <div class="in">
+    <div class="util-left">
+      <span><span class="status-dot" aria-hidden="true"></span>Server: <strong>Mildly Confused</strong></span>
+      <span>Helpline: 1800-000-0000 (Mon–Sat, 10:00–10:12 AM)</span>
+    </div>
+    <div class="util-right">
+      <button class="mini-ctrl" data-act="font" data-sz="small" title="Adjust font size">A+</button>
+      <button class="mini-ctrl" data-act="font" data-sz="normal" title="Reset font size">A</button>
+      <button class="mini-ctrl" data-act="font" data-sz="large" title="Adjust font size">A&minus;</button>
+      <button class="mini-ctrl" data-act="theme" id="themeBtn">Theme</button>
+      <button class="mini-ctrl" data-act="sound" id="soundTopBtn">Sound: ON</button>
+      <button class="fake sm" data-act="fake">Student</button>
+      <button class="fake sm" data-act="fake">Staff</button>
+    </div>
+  </div>
+</div>
+
+<header class="mast">
+  <div class="in">
+    <div class="crest" aria-hidden="true">N</div>
+    <div>
+      <div class="inst">Nimbus Institute of Campus Studies</div>
+      <div class="sub">Est. 1987 &middot; Autonomous &middot; Affiliated to the University of Nowhere &middot; Fictional BUG_03 demo (no real student data)</div>
+    </div>
+    <div class="seals">
+      <span class="seal">NAAC A+++* (*self-awarded)</span>
+      <span class="seal">ISO 9001 (since tomorrow)</span>
+      <button class="seal btn-seal" data-act="fake">Best Viewed in 2009</button>
+    </div>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="in">
+    <span class="lbl">CIRCULAR</span>
+    <div class="track">
+      <span class="roll">Admissions open for 2027 (closed yesterday) &nbsp;&bull;&nbsp; Fee receipts must be stamped before they are printed &nbsp;&bull;&nbsp; Circular #412 cancels Circular #411, which clarified Circular #412 &nbsp;&bull;&nbsp; Library timings revised to "maybe" &nbsp;&bull;&nbsp; Elevator 2 is working (only goes sideways) &nbsp;&bull;&nbsp; Tip nobody reads: check the Remarks at the bottom of the Timetable &nbsp;&bull;&nbsp; Please stay calm</span>
+    </div>
+  </div>
+</div>
+
+<div class="navwrap">
+  <div class="in">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="chunk" data-act="back" data-key="back">&larr; Back</button>
+        <button class="chunk" data-act="home" data-key="home">&#8962; Home</button>
+        <button class="chunk" data-act="refresh" data-key="refresh">&#8635; Refresh</button>
+      </div>
+      <div class="session-box" id="sessionBox">Session expires in: 14:59</div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Portal sections"></nav>
+  </div>
+</div>
+
+<div class="crumbs">
+  <div class="in">
+    <div class="crumb-path" id="crumbs"></div>
+    <div class="scroll-hint" id="scrollHint">Scroll Status: Certified Backwards</div>
+  </div>
+</div>
+
+<div class="in layout">
+  <main class="card" id="view" tabindex="-1"></main>
+
+  <aside class="side">
+    <section class="w">
+      <h3>Portal Frustration Meter</h3>
+      <div class="rage-bar" aria-hidden="true"><div class="rage-fill" id="rageFill"></div></div>
+      <div class="rage-label" id="rageLabel">6% — Suspiciously Calm</div>
+      <div class="rage-stats">
+        <div class="rstat"><b id="statFakes">0</b>Stickers clicked</div>
+        <div class="rstat"><b id="statTabs">0</b>Detours taken</div>
+        <div class="rstat"><b id="statArrows">0</b>Arrows flipped</div>
+        <div class="rstat"><b id="statPopups">0</b>Pop-ups survived</div>
+      </div>
+    </section>
+
+    <section class="w">
+      <h3>Campus at a glance</h3>
+      <ul class="kv">
+        <li><span>Students</span><strong>14,203</strong></li>
+        <li><span>Faculty</span><strong>612 (in meeting)</strong></li>
+        <li><span>Printers</span><strong>4 (working: 0)</strong></li>
+        <li><span>Lifts</span><strong>2 (working: 0.5)</strong></li>
+        <li><span>Parking spaces</span><strong>9 (8 reserved)</strong></li>
+        <li><span>Campus Clock</span><strong id="clockTxt">10:00 AM</strong></li>
+      </ul>
+    </section>
+
+    <section class="w">
+      <h3>Quick downloads (guaranteed?)</h3>
+      <div class="chips2">
+        <button class="fake sm pulse" data-act="fake">Syllabus PDF</button>
+        <button class="fake sm" data-act="fake">Fast Results</button>
+        <button class="fake sm" data-act="fake">VIP Pass</button>
+        <button class="fake sm" data-act="fake">Wi-Fi Key</button>
+      </div>
+    </section>
+
+    <section class="w">
+      <h3>Canteen special</h3>
+      <p>Poha, samosa, lukewarm tea, and one mystery curry. Tokens must be collected after you eat, then stamped before you order.</p>
+    </section>
+
+    <section class="w">
+      <h3>Live visitor counter</h3>
+      <div class="mono" id="visitorNum">1,000,000</div>
+      <p class="small" id="visitorNote">You are visitor #1,000,000. Everyone is.</p>
+    </section>
+  </aside>
+</div>
+
+<footer>
+  <div class="in">
+    <div class="fcols">
+      <div>
+        <h3>Address</h3>
+        <p>Nimbus Institute of Campus Studies</p>
+        <p>Block A, behind Block B (actually Block D)</p>
+        <p>Near the big tree, Nowhere 000000</p>
+      </div>
+      <div>
+        <h3>Departments</h3>
+        <p>Computer Science &amp; Confusion</p>
+        <p>Electronics &amp; Loose Wires</p>
+        <p>Mechanical &amp; Unexplained Rattles</p>
+        <p>Humanities &amp; Infinite Patience</p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>Registrar: ext. 204 (out of order)</p>
+        <p>Exam cell: ext. 205 (forwards to 204)</p>
+        <p>Helpdesk: ext. 206 (on lunch since 2019)</p>
+      </div>
+      <div>
+        <h3>Helpful links</h3>
+        <p><button class="real" data-act="remarks">Read Remarks (portal rules)</button></p>
+        <p><button class="real" data-act="printer-joke">Printer-friendly version</button></p>
+        <p><button class="real" data-act="sound" id="soundBtn">Sound: on. Click to hush.</button></p>
+      </div>
+    </div>
+    <div class="fbot">
+      <button class="reset" data-act="reset" data-key="reset">Reset Portal</button>
+      <p class="legal">&copy; 1987–2027 Nimbus Institute of Campus Studies. Every name, circular, and Hall Ticket here is fictional for the BUG_03 Ragebait UI challenge. All text is kept readable on purpose—no invisible links, broken pages, or real student data.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Stubborn cookie banner -->
+<div id="cookie" class="cookie" hidden>
+  <p><strong>We deeply value your patience.</strong> We use 47 cookies: 3 are essential, 12 make the scrollbar backwards, and 32 are just vibing.</p>
+  <div class="row">
+    <button class="fake sm pulse" data-act="fake">Accept all (Recommended)</button>
+    <button class="real" data-act="cookie-reject" data-key="cookie-reject">Reject non-essential cookies</button>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<button class="chatbtn" id="chatBtn" data-act="chat" aria-label="Chat with admissions assistant">
+  Chat
+  <span class="chatbadge" id="chatBadge">1</span>
+</button>
+<div class="chat" id="chat" hidden>
+  <div class="ch">
+    <span>Admissions Assistant</span>
+    <small id="chatStatus">Online (emotionally offline)</small>
+  </div>
+  <div class="cb" id="chatBody">
+    <p>Hello! I am here to assist you. I am not able to assist you.</p>
+  </div>
+  <div class="cf">
+    <button class="real" data-act="chat-ask">Ask a question</button>
+    <button class="real" data-act="chat-clear">Clear</button>
+    <button class="real" data-act="chat">Close</button>
+  </div>
+</div>
+
+<!-- Fullscreen loader with gaslighting progress bar -->
+<div id="loader" class="loader" hidden>
+  <div class="lcard" role="status" aria-live="polite">
+    <div class="spin" aria-hidden="true"></div>
+    <div class="lmsg" id="lmsg">Locating the page...</div>
+    <div class="barwrap"><div class="bar" id="bar"></div></div>
+    <div class="lpct" id="lpct">0% — queue position: 3 of 3</div>
+    <button class="real" data-act="load-cancel">Cancel loading</button>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="overlay" class="overlay" hidden>
+  <div class="dialog" data-dlg="leave" role="dialog" aria-modal="true" aria-labelledby="t-leave" hidden>
+    <h2 id="t-leave">Leave this page?</h2>
+    <p>You are about to leave <strong id="leaveFrom">Home</strong>. Unsaved sighs will not be preserved.</p>
+    <p class="small">Tip: Pressing the shiny button keeps you right here.</p>
+    <div class="row">
+      <button class="fake" data-act="fake">Stay right here</button>
+      <button class="real" data-act="leave-go" data-focus="1">Leave anyway</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="news" role="dialog" aria-modal="true" aria-labelledby="t-news" hidden>
+    <button class="dlg-x" data-act="dlg-x" aria-label="Close popup">&times;</button>
+    <h2 id="t-news">Join the Nimbus Newsletter</h2>
+    <p>Receive every circular you already ignored, twice, at 3:00 AM.</p>
+    <input type="email" id="nemail" placeholder="you@example.com (we won't read it)" aria-label="Email address">
+    <div class="row">
+      <button class="fake" data-act="fake">Subscribe instantly</button>
+      <button class="real" data-act="close" data-focus="1">No thanks, close</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="survey" role="dialog" aria-modal="true" aria-labelledby="t-survey" hidden>
+    <button class="dlg-x" data-act="dlg-x" aria-label="Close popup">&times;</button>
+    <h2 id="t-survey">Quick survey (question 1 of 47)</h2>
+    <p>On a scale of 1 to 5, how calmly are you handling this portal right now?</p>
+    <div class="rate">
+      <button class="fake sm" data-act="fake">1</button>
+      <button class="fake sm" data-act="fake">2</button>
+      <button class="fake sm" data-act="fake">3</button>
+      <button class="fake sm" data-act="fake">4</button>
+      <button class="fake sm" data-act="fake">5</button>
+    </div>
+    <div class="row">
+      <button class="fake" data-act="fake">Submit feedback</button>
+      <button class="real" data-act="close" data-focus="1">Skip all 47 questions</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="app" role="dialog" aria-modal="true" aria-labelledby="t-app" hidden>
+    <button class="dlg-x" data-act="dlg-x" aria-label="Close popup">&times;</button>
+    <h2 id="t-app">Download the Nimbus Mobile App</h2>
+    <p>It opens this exact website inside a slightly slower box and asks for Bluetooth permission.</p>
+    <div class="row">
+      <button class="fake" data-act="fake">Get App (482 MB)</button>
+      <button class="real" data-act="close" data-focus="1">Continue on web</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="idle" role="dialog" aria-modal="true" aria-labelledby="t-idle" hidden>
+    <h2 id="t-idle">Are you still there?</h2>
+    <p>You stopped clicking for 28 seconds. Our server got lonely and assumed you gave up.</p>
+    <div class="row">
+      <button class="fake" data-act="fake">Yes, obviously!</button>
+      <button class="real" data-act="close" data-focus="1">I am still here</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="cookiesure" role="dialog" aria-modal="true" aria-labelledby="t-cs" hidden>
+    <h2 id="t-cs">Wait — reject our cookies?</h2>
+    <p>They have families. Toggle your emotional preferences below:</p>
+    <div class="cookie-prefs">
+      <label><span>Mild Slowness (essential)</span><input type="checkbox" checked disabled></label>
+      <label><span>Nostalgia for 2009</span><input type="checkbox" checked></label>
+      <label><span>Popup Enthusiasm</span><input type="checkbox" checked></label>
+    </div>
+    <div class="row">
+      <button class="fake" data-act="fake">Keep all 47 cookies</button>
+      <button class="real" data-act="cookie-yes" data-focus="1">Save &amp; actually reject them</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="verify" role="dialog" aria-modal="true" aria-labelledby="t-verify" hidden>
+    <h2 id="t-verify">Student security check</h2>
+    <p>To protect the Hall Ticket, prove you are a real Nimbus student and not an impatient robot.</p>
+    <div id="verifyStep1">
+      <label class="robot"><input type="checkbox" id="robot" data-focus="1"> <span id="robotTxt">I am not a robot</span></label>
+    </div>
+    <div id="verifyStep2" hidden>
+      <p class="small"><strong>Step 2 of 2:</strong> Select ALL currently working campus printers:</p>
+      <div class="printer-grid" id="printerGrid">
+        <button type="button" class="p-tile" data-act="p-tile"><strong>Block A Printer</strong><span>Status: Paper jam since March</span></button>
+        <button type="button" class="p-tile" data-act="p-tile"><strong>Block B Printer</strong><span>Status: Out of cyan (printing B&amp;W)</span></button>
+        <button type="button" class="p-tile" data-act="p-tile"><strong>Block C Printer</strong><span>Status: Screaming softly</span></button>
+        <button type="button" class="p-tile" data-act="p-tile"><strong>Library Printer</strong><span>Status: Currently a flowerpot</span></button>
+      </div>
+      <div class="row">
+        <button class="btn main" data-act="verify-done">None of them work</button>
+        <button class="real" data-act="close">Give up for now</button>
+      </div>
+    </div>
+    <div class="row" id="verifyFoot">
+      <button class="real" data-act="close">Not now</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="download" role="dialog" aria-modal="true" aria-labelledby="t-dl" hidden>
+    <h2 id="t-dl">Download Hall Ticket?</h2>
+    <p>You are about to download <strong>hall-ticket-sem3-sample.txt</strong> (fictional Semester 3 sample ticket, zero real student data).</p>
+    <label class="robot"><input type="checkbox" id="promiseCb"> <span>I promise not to ask which building Block C is in.</span></label>
+    <div class="row">
+      <button class="btn main" data-act="confirm" data-focus="1">Confirm download</button>
+      <button class="btn alt" data-act="close">Cancel</button>
+    </div>
+  </div>
+
+  <div class="dialog" data-dlg="preparing" role="dialog" aria-modal="true" aria-labelledby="t-prep" hidden>
+    <h2 id="t-prep">Preparing your Hall Ticket</h2>
+    <p id="prepMsg">Printing, scanning, stamping...</p>
+    <div class="barwrap"><div class="bar" id="bar2"></div></div>
+    <p class="small" id="prepPct">0%</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================================
+     CORE PUZZLE PATTERN (BUG_03 — clear, deterministic, learnable)
+     1. ORDER = home -> timetable -> notices -> hall -> home
+     2. Every tab names the page you are LEAVING. Clicking it (then plain
+        "Leave anyway") takes you to the NEXT page after the tab's name.
+     3. Back moves you 1 page FORWARD. Home opens Notices (page 1).
+     4. Shiny gold buttons are FAKE stickers (toast!). Plain underlined links
+        and flat buttons are real.
+     5. In Notices & Files lists, ◀ goes FORWARD and ▶ goes BACK.
+     6. The Hall Ticket is the last file in the Files list -> Robot/Printer
+        check -> Confirm Download -> real file download + Ticket preview.
+     ========================================================================= */
+  var ORDER = ['home','timetable','notices','hall'];
+  var LABEL = {home:'Home', timetable:'Timetable', notices:'Notices', hall:'Hall Ticket'};
+  function nextOf(v){ return ORDER[(ORDER.indexOf(v)+1) % ORDER.length]; }
+
+  var NOTICES = [
+    {d:'01 Dec', t:'Canteen tokens are now valid only before they are purchased.', b:'NEW'},
+    {d:'02 Dec', t:'Parking permits: apply at Fees, collect at Library, return to Fees to ask why.'},
+    {d:'04 Dec', t:'The Wi-Fi password has been changed to the old Wi-Fi password.', b:'URGENT'},
+    {d:'05 Dec', t:'Lost & found: one left shoe in Room 204. Bring the right shoe to claim it.'},
+    {d:'08 Dec', t:'Circular #412 cancels Circular #411, which reminded you to read Circular #412.', b:'HOT'},
+    {d:'10 Dec', t:'Navigation clue: each tab names the page you are LEAVING. Pressing it advances to the next section.'},
+    {d:'12 Dec', t:'Semester 3 exams begin soon. Bring a pen, an ID card, and emotional resilience.'},
+    {d:'14 Dec', t:'Tip: Files are split into tiny 1–2 item pages. The real Hall Ticket is on the very last page of Files.'}
+  ];
+
+  var FILES = [
+    {n:'Exam Rules (Revised Twice).pdf', m:'412 KB · Not the Hall Ticket'},
+    {n:'Seating Plan Block C (Maybe).pdf', m:'1.2 MB · Placeholder'},
+    {n:'Fee Receipt Blank Format.pdf', m:'88 KB · Placeholder'},
+    {n:'Library NOC Form (Stamp Missing).pdf', m:'210 KB · Placeholder'},
+    {n:'Hostel Exit Slip.pdf', m:'144 KB · Placeholder'},
+    {n:'Sample Ticket (DEFINITELY Do Not Use).pdf', m:'63 KB · Decoy file'},
+    {n:'Hall Ticket Semester 3 (Official Sample).pdf', m:'28 KB · Actual ticket', real:true}
+  ];
+
+  function paginate(items, sizes){
+    var out = [], i = 0;
+    sizes.forEach(function(s){ out.push(items.slice(i, i+s)); i += s; });
+    return out;
+  }
+  var NP = paginate(NOTICES, [2,1,2,1,2]);
+  var FP = paginate(FILES, [2,1,1,2,1]);
+
+  var TT = {
+    days:['Mon','Tue','Wed','Thu','Fri'],
+    rows:[
+      ['09:00', ['Data Structures','Signals & Noise','Applied Confusion','Networks','Workshop']],
+      ['10:00', ['Signals & Noise','Ethics of Menus','Data Structures','Workshop','Networks Lab']],
+      ['11:30', ['Applied Confusion','Networks','Free Period (rumoured)','Data Structures','Signals']],
+      ['01:30', ['Workshop','DS Lab','Ethics of Menus','Applied Confusion','Surprise Quiz']]
+    ]
+  };
+
+  var RULES = [
+    'Every tab names the page you are leaving. Click a tab, click the plain "Leave anyway" link, and wait. You land on the next page in order: Home → Timetable → Notices → Hall Ticket → Home.',
+    'Shiny gold pills, badges, and pop-up buttons are fake stickers. Plain underlined text links and flat bordered buttons are real.',
+    'In Notices and Files lists, the left arrow (◀) moves FORWARD and the right arrow (▶) moves BACK.',
+    'Back (←) moves you one page forward. Home (⌂) opens Notices. Refresh pretends to help.',
+    'The page scrolls backwards: scroll or drag down to go UP, scroll or drag up to go DOWN.',
+    'The real Hall Ticket is the last item in the Files list on the Hall Ticket view. Pass the quick security check and click Confirm download.',
+    'Reset Portal in the footer returns everything cleanly to the beginning.'
+  ];
+
+  var SLIDES = [
+    'Admissions open for 2027. Limited seats, unlimited forms.',
+    '100% placement* (*among students who got placed).',
+    'Ranked #1 in our own survey conducted by ourselves.',
+    'Wi-Fi now reaches 2 of our 14 buildings (on Tuesdays).'
+  ];
+
+  var FAKES = [
+    'Just a label!',
+    'That is a sticker, not a button.',
+    'Shiny does not mean clickable.',
+    'Nothing happened. That is correct.',
+    'Decoration only! Try plain underlined text.',
+    'The Registrar logged your optimism.',
+    'Still a sticker! The shiny glow is a trap.',
+    'Achievement unlocked: Loyal Sticker Collector.'
+  ];
+
+  var LOAD_MSGS = [
+    'Locating the page...',
+    'Queue position: 3 of 3',
+    'Asking the Registrar for permission...',
+    'Checking your attendance (looks suspicious)...',
+    'Blowing dust off the 2011 server...',
+    'Almost done. Emotionally.'
+  ];
+
+  var LIST_MSGS = [
+    'Fetching 1 item from 2012 database...',
+    'Waking up Block C printer...',
+    'Sorting notices alphabetically by mood...',
+    'Loading tiny page, please stay calm...'
+  ];
+
+  var ASKS = [
+    'Where is the Hall Ticket?',
+    'Why do the arrows go backwards?',
+    'Can I talk to a human?',
+    'Why is scrolling inverted?'
+  ];
+
+  var CHAT_REPLIES = [
+    'Your query is important. Queue position: 47 of 47.',
+    'Estimated reply time: 3 to 5 business decades.',
+    'Secret hint: read the Remarks at the bottom of Timetable. Nobody does.',
+    'I am only a chatbot. Please ask a human. They are on lunch.'
+  ];
+
+  var TICKET = [
+    '================================================',
+    '     NIMBUS INSTITUTE OF CAMPUS STUDIES',
+    '      EXAMINATION HALL TICKET - SEM 3',
+    '================================================',
+    'Name       : Sample Student (Fictional)',
+    'Roll No    : DEMO-0000',
+    'Seat No    : C-214',
+    'Exam Centre: Block C, Behind Block D, Room 214',
+    'Reporting  : 08:30 AM (Campus Clock: ±45 min)',
+    'Status     : APPROVED (PROBABLY)',
+    '------------------------------------------------',
+    'Fictional sample ticket for BUG_03 Ragebait UI.',
+    'Zero real student data. Congratulations escaping!'
+  ].join('\n');
+
+  /* ---------- state ---------- */
+  var S = fresh();
+  var soundOn = true, focusKey = '', themeMode = 'auto', baseTitle = 'Campus portal maze';
+  var fakeCount = 0, navCount = 0, arrowCount = 0, popupCount = 0, popupIdx = 0;
+  var chatIdx = 0, chatUnread = 1, slide = 0, shyDodges = 0, xDodges = 0;
+  var queue = [], curDlg = '', loading = false, busy = false, listBusy = false;
+  var loadTimer, loadIv, idleTimer, cookieTimer, sessionTimer, sessionSec = 899;
+  var pendingTarget = '', pendingFlags = {}, cookieDone = false, toastTimer, ctx, visitor = 1000000;
+
+  function fresh(){
+    return {view:'home', n:0, h:0, done:false, verified:false, ll:false, section:'B'};
+  }
+  function $(s){ return document.querySelector(s); }
+
+  /* ---------- sound effects (Web Audio API, no external files) ---------- */
+  function playTone(kind){
+    if(!soundOn) return;
+    try{
+      var C = window.AudioContext || window.webkitAudioContext;
+      if(!C) return;
+      ctx = ctx || new C();
+      if(ctx.state === 'suspended') ctx.resume();
+      var t = ctx.currentTime, g = ctx.createGain(), o = ctx.createOscillator();
+      g.connect(ctx.destination); o.connect(g);
+      g.gain.setValueAtTime(0.0001, t);
+
+      if(kind === 'fake'){
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(240, t);
+        o.frequency.exponentialRampToValueAtTime(88, t+0.24);
+        g.gain.exponentialRampToValueAtTime(0.13, t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.26);
+        o.start(t); o.stop(t+0.27);
+      } else if(kind === 'win'){
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(523.25, t);
+        o.frequency.setValueAtTime(659.25, t+0.1);
+        o.frequency.setValueAtTime(783.99, t+0.2);
+        o.frequency.setValueAtTime(1046.5, t+0.32);
+        g.gain.exponentialRampToValueAtTime(0.15, t+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.55);
+        o.start(t); o.stop(t+0.57);
+      } else if(kind === 'arrow'){
+        o.type = 'square';
+        o.frequency.setValueAtTime(290, t);
+        o.frequency.setValueAtTime(220, t+0.06);
+        g.gain.exponentialRampToValueAtTime(0.08, t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.14);
+        o.start(t); o.stop(t+0.15);
+      } else {
+        var v = Math.floor(Math.random()*2);
+        o.type = v === 0 ? 'square' : 'sawtooth';
+        o.frequency.setValueAtTime(v === 0 ? 310 : 195, t);
+        o.frequency.exponentialRampToValueAtTime(v === 0 ? 250 : 140, t+0.12);
+        g.gain.exponentialRampToValueAtTime(0.08, t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.14);
+        o.start(t); o.stop(t+0.15);
+      }
+    }catch(_){}
+  }
+
+  function toast(m){
+    var t = $('#toast');
+    t.textContent = m;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+
+  function spawnFloater(x, y, text){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var f = document.createElement('div');
+    f.className = 'floater';
+    f.textContent = text;
+    f.style.left = Math.max(48, Math.min(window.innerWidth - 48, x || window.innerWidth/2)) + 'px';
+    f.style.top = Math.max(48, (y || window.innerHeight/2) - 10) + 'px';
+    document.body.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 980);
+  }
+
+  /* ---------- frustration meter ---------- */
+  function updateMeter(){
+    var score = Math.min(100, 6 + fakeCount*9 + navCount*7 + arrowCount*5 + popupCount*6);
+    $('#rageFill').style.width = score + '%';
+    var mood = 'Suspiciously Calm';
+    if(score >= 85) mood = 'Pure Chaos (Registrar Alerted)';
+    else if(score >= 65) mood = 'Audibly Sighing';
+    else if(score >= 45) mood = 'Mildly Betrayed';
+    else if(score >= 22) mood = 'Growing Suspicious';
+    $('#rageLabel').textContent = score + '% — ' + mood;
+    $('#statFakes').textContent = fakeCount;
+    $('#statTabs').textContent = navCount;
+    $('#statArrows').textContent = arrowCount;
+    $('#statPopups').textContent = popupCount;
+  }
+
+  /* ---------- dialogs & queue ---------- */
+  function openDlg(name){
+    $('#overlay').hidden = false;
+    var found = null;
+    document.querySelectorAll('.dialog').forEach(function(d){
+      var on = d.getAttribute('data-dlg') === name;
+      d.hidden = !on;
+      if(on) found = d;
+    });
+    if(['news','survey','app','idle'].indexOf(name) >= 0){
+      popupCount++;
+      updateMeter();
+    }
+    xDodges = 0;
+    document.querySelectorAll('.dlg-x').forEach(function(btn){ btn.style.transform = ''; });
+    curDlg = name;
+    if(found){
+      var f = found.querySelector('[data-focus]');
+      if(f) f.focus({preventScroll:true});
+    }
+  }
+  function closeDlg(){
+    $('#overlay').hidden = true;
+    curDlg = '';
+    setTimeout(pump, 550);
+  }
+  function enqueue(name){
+    if(queue.indexOf(name) < 0 && curDlg !== name) queue.push(name);
+    pump();
+  }
+  function pump(){
+    if(curDlg || loading || busy) return;
+    var n = queue.shift();
+    if(n) openDlg(n);
+  }
+
+  /* ---------- rendering helpers ---------- */
+  function tile(label, badge){
+    return '<button class="fake tile" data-act="fake"><span>'+label+'</span><span class="pill">'+badge+'</span></button>';
+  }
+  function pager(list, page, total){
+    return '<div class="pager">'
+      + '<button class="arrow" data-act="arrow" data-list="'+list+'" data-dir="L" data-key="'+list+'L" aria-label="Left arrow">&#9664;</button>'
+      + '<span class="pg">Page '+(page+1)+' of '+total+'<span class="pg-sub">Tiny comfortable view</span></span>'
+      + '<button class="arrow" data-act="arrow" data-list="'+list+'" data-dir="R" data-key="'+list+'R" aria-label="Right arrow">&#9654;</button>'
+      + '</div>';
+  }
+  function listLoading(){
+    var m = LIST_MSGS[arrowCount % LIST_MSGS.length];
+    return '<div class="listload" role="status">'
+      + '<div class="listload-row"><span class="spin" aria-hidden="true"></span><span>'+m+'</span></div>'
+      + '<div class="barwrap sm"><div class="bar" style="width:84%"></div></div>'
+      + '</div>';
+  }
+
+  function renderCrumbs(){
+    var map = {
+      home: 'Maybe Home &rsaquo; Definitely Portal',
+      timetable: 'Somewhere Else &rsaquo; Timetable (v14 final revised)',
+      notices: 'Home (we lied) &rsaquo; Notices',
+      hall: 'Almost There &rsaquo; Block C &rsaquo; Hall Ticket'
+    };
+    $('#crumbs').innerHTML =
+      '<button class="crumb-link" data-act="home">Portal</button> &rsaquo; '
+      + '<button class="crumb-link" data-act="remarks">Rules</button> &rsaquo; '
+      + '<span>'+map[S.view]+'</span>';
+  }
+
+  function viewHome(){
+    return '<div class="banner"><span class="bl">NOTICE</span><span id="slide">'+SLIDES[slide]+'</span></div>'
+      + '<h1>Welcome to Nimbus Institute</h1>'
+      + '<p class="lede">Shaping futures since 1987, and still looking for the correct tab to open the Library.</p>'
+      + '<div class="tiles">'
+      + tile('Attendance','NEW')
+      + tile('Results','HOT')
+      + tile('Fee Status','1 DUE')
+      + tile('Hall Ticket','CLICK ME')
+      + tile('Scholarship','FAST')
+      + tile('Library','24/7*')
+      + '</div>'
+      + '<div class="alert-box"><strong>Important:</strong> Everything shiny above is proudly decorative. Do not believe the badges. They lie.</div>'
+      + '<h2>From the Director\'s desk</h2>'
+      + '<p>Dear students, parents, and well-wishers: it is with great pride and moderate confusion that I welcome you to another semester. Our vision is to remain a centre of circular distribution. Please carry your ID card at all times. Please do not ask which ID card.</p>'
+      + '<h2>Important dates</h2>'
+      + '<div class="scroll"><table><tbody>'
+      + '<tr><th>Last date to apply</th><td>31 February (sharp)</td></tr>'
+      + '<tr><th>Fee payment window</th><td>Closed yesterday, opens last week</td></tr>'
+      + '<tr><th>Orientation</th><td>To be announced (announced)</td></tr>'
+      + '<tr><th>Hall Ticket release</th><td>Somewhere inside this exact portal</td></tr>'
+      + '</tbody></table></div>'
+      + '<p class="small"><button class="real" data-act="remarks">Lost already? Read the Remarks at the bottom of the Timetable.</button></p>';
+  }
+
+  function viewTimetable(){
+    var head = '<tr><th>Time</th>' + TT.days.map(function(d){ return '<th>'+d+'</th>'; }).join('') + '</tr>';
+    var body = TT.rows.map(function(r){
+      return '<tr><th>'+r[0]+'</th>' + r[1].map(function(c){ return '<td>'+c+'</td>'; }).join('') + '</tr>';
+    }).join('');
+    return '<h1>Timetable</h1>'
+      + '<p class="lede">Semester 3, Section '+S.section+', Academic Year 2026–27. Version 14 (final) (revised) (use this one).</p>'
+      + '<div class="filter-row">'
+      + '<span class="small" style="margin:0">Filter section:</span>'
+      + '<button class="fake sm" data-act="fake">Sec A</button>'
+      + '<button class="fake sm" data-act="fake">Sec B</button>'
+      + '<button class="fake sm" data-act="fake">Sec C</button>'
+      + '<button class="real" data-act="tt-swap" style="font-size:.86rem">Toggle note</button>'
+      + '</div>'
+      + '<div class="scroll"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'
+      + '<div class="rule-box" id="remarks">'
+      + '<h2>Remarks (please read carefully)</h2>'
+      + '<ol class="rules">' + RULES.map(function(r){ return '<li>'+r+'</li>'; }).join('') + '</ol>'
+      + '</div>';
+  }
+
+  function viewNotices(){
+    var items = S.ll ? listLoading() : '<ul class="list">' + NP[S.n].map(function(n){
+      return '<li><span><span class="d">'+n.d+'</span>'+n.t+'</span>'
+        + (n.b ? '<button class="fake sm" data-act="fake">'+n.b+'</button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    return '<h1>Notices</h1>'
+      + '<p class="lede">Official notice board, bravely limited to 1 or 2 notices per page for maximum scrolling joy.</p>'
+      + items
+      + pager('n', S.n, NP.length)
+      + '<p class="small"><button class="real" data-act="remarks">Wait, which arrow goes forward? Check the Remarks.</button></p>';
+  }
+
+  function viewHall(){
+    var items;
+    if(S.ll){
+      items = listLoading();
+    } else {
+      var base = FP.slice(0, S.h).reduce(function(a,p){ return a + p.length; }, 0);
+      items = '<ul class="list">' + FP[S.h].map(function(f, i){
+        return '<li><div><button class="real" data-act="file" data-i="'+(base+i)+'">'+f.n+'</button>'
+          + '<span class="meta">'+f.m+'</span></div>'
+          + (f.real ? '' : '<button class="fake sm" data-act="fake">PDF</button>')
+          + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    var done = S.done
+      ? '<div class="success" role="status">'
+        + '<strong class="ok-head">Hall Ticket download confirmed!</strong>'
+        + '<p><strong>hall-ticket-sem3-sample.txt</strong> has been triggered for download. A printable copy is shown below in case your browser blinked.</p>'
+        + '<div class="ticket-card">'
+        + '<div class="ticket-stamp">APPROVED<br>(PROBABLY)</div>'
+        + '<pre class="ticket">'+TICKET+'</pre>'
+        + '</div>'
+        + '<div class="success-actions">'
+        + '<button class="btn main" data-act="redownload">Download again</button>'
+        + '<button class="fake sm" data-act="fake">Frame it (&#8377;499)</button>'
+        + '<button class="real" data-act="reset">Reset Portal &amp; suffer again</button>'
+        + '</div></div>'
+      : '';
+
+    return '<h1>Hall Ticket</h1>'
+      + '<p class="lede">Semester 3 examination documents. Definitely do not trust the big shiny buttons below.</p>'
+      + '<div class="fakes">'
+      + '<span class="shy-wrap"><button class="fake pulse shy-btn" id="shyFake" data-act="shy-fake">1-Click Fast Download</button></span>'
+      + '<button class="fake" data-act="fake">Print Hall Ticket</button>'
+      + '<button class="fake sm" data-act="fake">Verified</button>'
+      + '</div>'
+      + '<h2>Files</h2>'
+      + items
+      + pager('h', S.h, FP.length)
+      + done;
+  }
+
+  function render(opts){
+    opts = opts || {};
+    $('#tabs').innerHTML = ORDER.map(function(v){
+      var on = S.view === v;
+      return '<button class="tab'+(on?' leaving':'')+'" data-act="tab" data-v="'+v+'" data-key="tab-'+v+'">'
+        + '<span>'+LABEL[v]+'</span>'
+        + '<span class="tag">'+(on ? 'leaving' : 'leave &rarr; next')+'</span>'
+        + '</button>';
+    }).join('');
+    renderCrumbs();
+    var fn = {home:viewHome, timetable:viewTimetable, notices:viewNotices, hall:viewHall}[S.view];
+    $('#view').innerHTML = fn();
+    baseTitle = 'Nimbus Portal — ' + LABEL[S.view];
+    document.title = baseTitle;
+    if(opts.top) window.scrollTo(0, 0);
+    if(opts.remarks){
+      var r = document.getElementById('remarks');
+      if(r) r.scrollIntoView({behavior:'auto', block:'start'});
+    }
+    if(focusKey){
+      var el = document.querySelector('[data-key="'+focusKey+'"]');
+      if(el) el.focus({preventScroll:true});
+    }
+    updateScrollRail();
+    updateMeter();
+  }
+
+  /* ---------- gaslighting slow loader ---------- */
+  function load(target, flags){
+    if(loading) return;
+    loading = true; pendingFlags = flags || {};
+    var dur = target === 'hall' ? 2600 : 1950;
+    var L = $('#loader'), bar = $('#bar'), msg = $('#lmsg'), pctEl = $('#lpct');
+    var i = 0, step = 0;
+    // Intentionally chaotic progress sequence that jumps backwards once
+    var pcts = [12, 48, 76, 61, 89, 98, 99];
+    L.hidden = false;
+    msg.textContent = LOAD_MSGS[0];
+    bar.style.width = '6%';
+    pctEl.textContent = '6% — queue position: 3 of 3';
+
+    loadIv = setInterval(function(){
+      i++; step++;
+      var p = pcts[Math.min(step, pcts.length - 1)];
+      bar.style.width = p + '%';
+      msg.textContent = LOAD_MSGS[i % LOAD_MSGS.length];
+      pctEl.textContent = p + '% — ' + (p === 61 ? 'oops, went backwards' : 'please do not breathe');
+    }, Math.round(dur / 6));
+
+    loadTimer = setTimeout(function(){
+      clearInterval(loadIv);
+      bar.style.width = '100%';
+      pctEl.textContent = '100% — finally!';
+      setTimeout(function(){
+        L.hidden = true; loading = false;
+        S.view = target; S.ll = false;
+        if(pendingFlags.resetN) S.n = 0;
+        render({top:!pendingFlags.remarks, remarks:pendingFlags.remarks});
+        navCount++;
+        updateMeter();
+        toast('Loaded in ' + (dur/1000).toFixed(1) + 's. You are welcome.');
+        if(navCount >= 2){
+          var name = ['news','survey','app'][popupIdx++ % 3];
+          setTimeout(function(){ enqueue(name); }, 950);
+        }
+      }, 220);
+    }, dur);
+  }
+
+  function cancelLoad(){
+    clearTimeout(loadTimer); clearInterval(loadIv);
+    $('#loader').hidden = true; loading = false;
+    toast('Loading cancelled. The server is deeply relieved.');
+    setTimeout(pump, 480);
+  }
+
+  /* ---------- download & verification flow ---------- */
+  function doDownload(){
+    try{
+      var blob = new Blob([TICKET], {type:'text/plain;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'hall-ticket-sem3-sample.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1800);
+    }catch(_){}
+  }
+
+  function prepare(){
+    busy = true;
+    openDlg('preparing');
+    var bar = $('#bar2'), msg = $('#prepMsg'), pct = $('#prepPct');
+    var steps = [
+      {p:24, m:'Printing the PDF onto imaginary paper...'},
+      {p:58, m:'Searching for the Principal\'s stamp...'},
+      {p:43, m:'Stamp rolled under the desk. Retrieving...'},
+      {p:86, m:'Re-scanning crookedly...'},
+      {p:99, m:'Waiting for invisible ink to dry...'}
+    ];
+    var i = 0;
+    bar.style.width = '5%'; pct.textContent = '5%'; msg.textContent = steps[0].m;
+    var iv = setInterval(function(){
+      if(i < steps.length){
+        bar.style.width = steps[i].p + '%';
+        pct.textContent = steps[i].p + '%';
+        msg.textContent = steps[i].m;
+        i++;
+      }
+    }, 520);
+    setTimeout(function(){
+      clearInterval(iv);
+      bar.style.width = '100%'; pct.textContent = '100% — Done!';
+      setTimeout(function(){
+        busy = false;
+        doDownload();
+        S.done = true; focusKey = '';
+        playTone('win');
+        closeDlg();
+        render();
+        toast('Hall Ticket downloaded! You beat the maze.');
+      }, 280);
+    }, 2850);
+  }
+
+  function startVerify(){
+    var cb = $('#robot');
+    cb.checked = false; cb.disabled = false;
+    $('#robotTxt').textContent = 'I am not a robot';
+    $('#verifyStep1').hidden = false;
+    $('#verifyStep2').hidden = true;
+    $('#verifyFoot').hidden = false;
+    document.querySelectorAll('.p-tile').forEach(function(t){ t.classList.remove('picked'); });
+    openDlg('verify');
+  }
+
+  /* ---------- click & action handler ---------- */
+  function hitFake(el, ev){
+    playTone('fake');
+    fakeCount++;
+    updateMeter();
+    el.classList.remove('wobble');
+    void el.offsetWidth;
+    el.classList.add('wobble');
+    var msg = FAKES[(fakeCount - 1) % FAKES.length];
+    if(fakeCount === 1) msg = FAKES[0];
+    toast(msg);
+    if(ev && ev.clientX) spawnFloater(ev.clientX, ev.clientY, '+1 Sticker');
+  }
+
+  function act(el, ev){
+    var a = el.getAttribute('data-act');
+    var key = el.getAttribute('data-key');
+    if(key) focusKey = key;
+
+    if(a === 'tab'){
+      pendingTarget = nextOf(el.getAttribute('data-v'));
+      $('#leaveFrom').textContent = LABEL[S.view];
+      playTone('tap');
+      openDlg('leave');
+    } else if(a === 'leave-go'){
+      playTone('tap');
+      closeDlg();
+      load(pendingTarget);
+    } else if(a === 'back'){
+      playTone('tap');
+      toast('Back actually goes forward. Obviously.');
+      load(nextOf(S.view));
+    } else if(a === 'home'){
+      playTone('tap');
+      toast('Home opened Notices. Because campus portals.');
+      load('notices', {resetN:true});
+    } else if(a === 'refresh'){
+      playTone('tap');
+      toast('Refreshing the exact same page...');
+      load(S.view);
+    } else if(a === 'remarks'){
+      playTone('tap');
+      load('timetable', {remarks:true});
+    } else if(a === 'tt-swap'){
+      playTone('tap');
+      S.section = S.section === 'B' ? 'B (still B)' : 'B';
+      render();
+      toast('Filtered to Section B. Only Section B exists.');
+    } else if(a === 'fake'){
+      hitFake(el, ev);
+    } else if(a === 'shy-fake'){
+      if(shyDodges < 2){
+        shyDodges++;
+        var dx = shyDodges === 1 ? 52 : -36;
+        var dy = shyDodges === 1 ? -14 : 10;
+        el.style.transform = 'translate('+dx+'px,'+dy+'px)';
+        playTone('arrow');
+        toast(shyDodges === 1 ? 'Whoa, too fast! Try again.' : 'Missed again! Almost caught a sticker.');
+        return;
+      }
+      el.style.transform = '';
+      shyDodges = 0;
+      hitFake(el, ev);
+    } else if(a === 'dlg-x'){
+      if(xDodges < 1){
+        xDodges++;
+        el.style.transform = 'translate(-44px, 12px)';
+        playTone('arrow');
+        toast('Close button felt shy. Try once more.');
+        return;
+      }
+      playTone('tap');
+      closeDlg();
+    } else if(a === 'close'){
+      playTone('tap');
+      closeDlg();
+    } else if(a === 'arrow'){
+      if(listBusy) return;
+      var list = el.getAttribute('data-list');
+      var total = (list === 'n' ? NP : FP).length;
+      var cur = list === 'n' ? S.n : S.h;
+      var dir = el.getAttribute('data-dir');
+      var nxt = cur + (dir === 'L' ? 1 : -1); // Swapped on purpose!
+      playTone('arrow');
+      if(nxt < 0){ toast('No earlier page. (Try the LEFT arrow!)'); return; }
+      if(nxt >= total){ toast('That is the last page! (Look closely at Files.)'); return; }
+      listBusy = true; S.ll = true; render();
+      setTimeout(function(){
+        if(list === 'n') S.n = nxt; else S.h = nxt;
+        S.ll = false; listBusy = false; render();
+        arrowCount++;
+        updateMeter();
+        if(arrowCount % 3 === 0) setTimeout(function(){ enqueue('survey'); }, 520);
+      }, 680);
+    } else if(a === 'file'){
+      var f = FILES[+el.getAttribute('data-i')];
+      if(!f.real){
+        playTone('fake');
+        toast('Placeholder file only! Keep paging to the very last File.');
+        return;
+      }
+      playTone('tap');
+      if(S.verified) openDlg('download'); else startVerify();
+    } else if(a === 'p-tile'){
+      playTone('fake');
+      el.classList.add('picked');
+      toast('Nope! Look at the printer status—none of them work.');
+    } else if(a === 'verify-done'){
+      S.verified = true;
+      playTone('win');
+      toast('Verified! Only a true student knows no printer works.');
+      openDlg('download');
+    } else if(a === 'confirm'){
+      playTone('tap');
+      prepare();
+    } else if(a === 'redownload'){
+      playTone('win');
+      doDownload();
+      toast('Downloaded again. Just in case.');
+    } else if(a === 'cookie-reject'){
+      playTone('tap');
+      openDlg('cookiesure');
+    } else if(a === 'cookie-yes'){
+      cookieDone = true;
+      $('#cookie').hidden = true;
+      document.body.classList.remove('has-cookie');
+      playTone('tap');
+      closeDlg();
+      toast('Cookies rejected. They are crying in localStorage.');
+    } else if(a === 'chat'){
+      var c = $('#chat');
+      c.hidden = !c.hidden;
+      if(!c.hidden){ chatUnread = 0; $('#chatBadge').hidden = true; }
+      playTone('tap');
+    } else if(a === 'chat-clear'){
+      $('#chatBody').innerHTML = '<p>History cleared. Nothing was answered anyway.</p>';
+      playTone('tap');
+    } else if(a === 'chat-ask'){
+      var body = $('#chatBody');
+      var me = document.createElement('p');
+      me.className = 'me';
+      me.textContent = ASKS[chatIdx % ASKS.length];
+      body.appendChild(me);
+      var typing = document.createElement('p');
+      typing.className = 'typing';
+      typing.textContent = 'Assistant is typing...';
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
+      $('#chatStatus').textContent = 'Typing...';
+      playTone('tap');
+      setTimeout(function(){
+        typing.textContent = 'Assistant stopped typing...';
+        setTimeout(function(){
+          typing.remove();
+          var bot = document.createElement('p');
+          bot.textContent = CHAT_REPLIES[chatIdx % CHAT_REPLIES.length];
+          chatIdx++;
+          body.appendChild(bot);
+          body.scrollTop = body.scrollHeight;
+          $('#chatStatus').textContent = 'Online (emotionally offline)';
+        }, 550);
+      }, 620);
+    } else if(a === 'load-cancel'){
+      cancelLoad();
+    } else if(a === 'printer-joke'){
+      playTone('fake');
+      toast('Error 404: Working printer not found. All 4 are decorative.');
+    } else if(a === 'font'){
+      // Backwards font sizing (still completely readable!)
+      var sz = el.getAttribute('data-sz');
+      var map = {small:'14.5px', normal:'16px', large:'18px'};
+      document.documentElement.style.setProperty('--fs', map[sz]);
+      playTone('tap');
+      toast(sz === 'normal' ? 'Text size reset to normal.' : 'Text size adjusted backwards. Enjoy!');
+    } else if(a === 'theme'){
+      playTone('tap');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if(themeMode === 'auto'){
+        themeMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark';
+      } else {
+        themeMode = isDark ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', themeMode);
+      $('#themeBtn').textContent = themeMode === 'dark' ? 'Light?' : 'Dark?';
+      toast('Switched to ' + themeMode + ' mode. Both are still annoying.');
+    } else if(a === 'sound'){
+      soundOn = !soundOn;
+      $('#soundBtn').textContent = soundOn ? 'Sound: on. Click to hush.' : 'Sound: off. Click to un-hush.';
+      $('#soundTopBtn').textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
+      if(soundOn) playTone('tap');
+      toast(soundOn ? 'Annoying sounds restored.' : 'Portal hushed. Peace at last.');
+    } else if(a === 'reset'){
+      clearTimeout(loadTimer); clearInterval(loadIv); clearTimeout(cookieTimer);
+      $('#loader').hidden = true; $('#overlay').hidden = true; $('#chat').hidden = true;
+      S = fresh(); focusKey = ''; fakeCount = 0; navCount = 0; arrowCount = 0;
+      popupCount = 0; popupIdx = 0; chatIdx = 0; shyDodges = 0; xDodges = 0;
+      queue = []; curDlg = ''; loading = false; busy = false; listBusy = false; cookieDone = false;
+      sessionSec = 899; visitor = 1000000;
+      chatUnread = 1; $('#chatBadge').textContent = '1'; $('#chatBadge').hidden = false;
+      $('#visitorNum').textContent = '1,000,000';
+      $('#visitorNote').textContent = 'You are visitor #1,000,000. Everyone is.';
+      $('#chatBody').innerHTML = '<p>Hello! I am here to assist you. I am not able to assist you.</p>';
+      render({top:true});
+      showCookieLater();
+      playTone('tap');
+      toast('Portal reset. Right back where you started.');
+    }
+  }
+
+  /* ---------- timers & ambient chaos ---------- */
+  function showCookieLater(){
+    cookieTimer = setTimeout(function(){
+      if(cookieDone) return;
+      $('#cookie').hidden = false;
+      document.body.classList.add('has-cookie');
+    }, 2000);
+  }
+  function bumpIdle(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ enqueue('idle'); }, 28000);
+  }
+
+  // Session countdown that mysteriously refills before hitting zero
+  sessionTimer = setInterval(function(){
+    sessionSec--;
+    if(sessionSec <= 820) sessionSec = 899;
+    var m = Math.floor(sessionSec / 60), s = sessionSec % 60;
+    $('#sessionBox').textContent = 'Session expires in: ' + (m < 10 ? '0':'') + m + ':' + (s < 10 ? '0':'') + s;
+  }, 1000);
+
+  // Subtle ambient ticker & clock drift
+  var clocks = ['10:00 AM','10:03 AM','09:58 AM','10:42 AM','09:15 AM'];
+  var cIdx = 0;
+  setInterval(function(){
+    var s = document.getElementById('slide');
+    if(s){
+      slide = (slide + 1) % SLIDES.length;
+      s.textContent = SLIDES[slide];
+    }
+    cIdx = (cIdx + 1) % clocks.length;
+    $('#clockTxt').textContent = clocks[cIdx];
+    if(Math.random() < 0.35 && visitor > 999994){
+      visitor--;
+      $('#visitorNum').textContent = visitor.toLocaleString();
+      $('#visitorNote').textContent = 'Someone left in frustration.';
+    }
+  }, 4200);
+
+  // Tab title guilt-trip when leaving window
+  document.addEventListener('visibilitychange', function(){
+    document.title = document.hidden ? 'HEY! Come back to your form!' : baseTitle;
+  });
+
+  // Back/Home/scroll rules remain learnable in Timetable -> Remarks
+  var copyCount = 0;
+  document.addEventListener('copy', function(){
+    copyCount++;
+    toast(copyCount === 1 ? 'Taking notes? Honestly, smart move.' : 'Copying again? Respect.');
+  });
+
+  /* ---------- inverted scrolling ---------- */
+  function updateScrollRail(){
+    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var frac = Math.min(1, Math.max(0, window.scrollY / max));
+    // Shows remaining height from the right, inverted visually!
+    var fill = $('#scrollFill');
+    if(fill) fill.style.transform = 'scaleX(' + (1 - frac).toFixed(3) + ')';
+  }
+  window.addEventListener('scroll', updateScrollRail, {passive:true});
+
+  function scroller(el){
+    while(el && el !== document.body && el !== document.documentElement){
+      var cs = getComputedStyle(el);
+      if((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function doScroll(target, dy){
+    var sc = scroller(target);
+    if(sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
+  }
+  window.addEventListener('wheel', function(e){
+    if(e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1));
+    doScroll(e.target, -dy);
+  }, {passive:false});
+
+  var tx = null, ty = null, tTarget = null;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1){ ty = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tTarget = e.target;
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(ty === null || e.touches.length !== 1) return;
+    var x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - tx, dy = y - ty;
+    tx = x; ty = y;
+    if(Math.abs(dx) > Math.abs(dy)) return;
+    if(e.cancelable) e.preventDefault();
+    doScroll(tTarget, dy);
+  }, {passive:false});
+
+  document.addEventListener('keydown', function(e){
+    bumpIdle();
+    if(e.key === 'Escape' && curDlg && curDlg !== 'preparing'){ closeDlg(); return; }
+    var tag = e.target && e.target.tagName;
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var h = window.innerHeight * 0.88, d = 0, k = e.key;
+    if(k === 'ArrowDown') d = -68;
+    else if(k === 'ArrowUp') d = 68;
+    else if(k === 'PageDown') d = -h;
+    else if(k === 'PageUp') d = h;
+    else if(k === ' ' && tag !== 'BUTTON' && tag !== 'A') d = e.shiftKey ? h : -h;
+    else if(k === 'Home'){ e.preventDefault(); window.scrollTo(0, document.documentElement.scrollHeight); return; }
+    else if(k === 'End'){ e.preventDefault(); window.scrollTo(0, 0); return; }
+    else return;
+    e.preventDefault();
+    window.scrollBy(0, d);
+  });
+
+  /* ---------- delegated events ---------- */
+  document.addEventListener('click', function(e){
+    bumpIdle();
+    var el = e.target.closest('[data-act]');
+    if(el) act(el, e);
+  });
+
+  document.addEventListener('change', function(e){
+    if(e.target.id !== 'robot' || !e.target.checked) return;
+    var cb = e.target, txt = $('#robotTxt');
+    cb.disabled = true;
+    txt.textContent = 'Checking if you have the patience of a student...';
+    playTone('tap');
+    setTimeout(function(){
+      txt.textContent = 'Hmm, inconclusive. One tiny extra step:';
+      setTimeout(function(){
+        $('#verifyStep1').hidden = true;
+        $('#verifyFoot').hidden = true;
+        $('#verifyStep2').hidden = false;
+        var doneBtn = document.querySelector('[data-act="verify-done"]');
+        if(doneBtn) doneBtn.focus({preventScroll:true});
+      }, 480);
+    }, 1150);
+  });
+
+  // Boot!
+  render();
+  showCookieLater();
+  bumpIdle();
+  setTimeout(function(){
+    if($('#chat').hidden){
+      chatUnread = 2;
+      $('#chatBadge').textContent = '2';
+    }
+  }, 12000);
+})();
+</script>
+
+</body>
+</html>
